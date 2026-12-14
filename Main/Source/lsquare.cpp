@@ -1093,7 +1093,10 @@ void lsquare::StepOn(character* Stepper, lsquare** ComingFrom)
 	  return;
       }
 
-    GetStack()->CheckForStepOnEffect(Stepper);
+    /* Items lying in water are below a swimmer, not under its feet: nobody
+       slips on a banana peel or steps into a bear trap while swimming. */
+    if(!GLTerrain->IsBodyOfLiquid())
+      GetStack()->CheckForStepOnEffect(Stepper);
   }
 }
 
@@ -2251,7 +2254,7 @@ void lsquare::SpillFluid(character* Spiller, liquid* Liquid, truth ForceHit, tru
 
   /* Whatever reaches the ground of a pool, pond, sea or lake dissolves in it,
      so only solid ground keeps a stain. */
-  if(Liquid->GetVolume() && !GLTerrain->AbsorbsSpilledLiquids()
+  if(Liquid->GetVolume() && !GLTerrain->IsBodyOfLiquid()
      && !Liquid->IsSameAs(GLTerrain->GetMainMaterial()))
   {
     fluid* F = AddFluid(Liquid);

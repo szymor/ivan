@@ -3858,6 +3858,54 @@ int WildernessTest(int Seeds)
     TotalFailures += Failures;
   }
 
+  /* Items lying in water are below a swimmer, not underfoot: an armed bear
+     trap in a pond, the sea or a pool stays armed when a creature moves onto
+     it, while the same trap on grass springs. */
+  {
+    int Failures = 0;
+    femath::SetSeed(890000);
+    level* L = SetupLocalSource(WILDERNESS_JUNGLE, TestSlot(1966));
+    ClearCreatures(L);
+
+    const int Grounds[] = { POND, SEA, POOL, 0 };
+    const char* Names[] = { "pond", "sea", "pool", "grass" };
+
+    for(int c = 0; c < 4; ++c)
+    {
+      v2 Pos(2 + 2 * c, 6);
+      lsquare* Sq = L->GetLSquare(Pos);
+      Sq->ChangeOLTerrain(0);
+
+      if(Grounds[c])
+	Sq->ChangeGLTerrain(liquidterrain::Spawn(Grounds[c]));
+      else
+	Sq->ChangeGLTerrain(solidterrain::Spawn(GRASS_TERRAIN));
+
+      beartrap* Trap = beartrap::Spawn();
+      Sq->AddItem(Trap);
+      Trap->SetIsActive(true);
+
+      character* Dog = dog::Spawn();
+      PlaceCharacter(Dog, L, Pos);
+      Sq->StepOn(Dog, 0);
+
+      bool ShouldSpring = !Grounds[c];
+
+      if(Trap->IsActive() == ShouldSpring)
+      {
+	std::cout << "  FAIL a bear trap on the " << Names[c]
+		  << (ShouldSpring ? " did not spring" : " sprang") << std::endl;
+	++Failures;
+      }
+    }
+
+    ClearCreatures(L);
+
+    std::cout << (Failures ? "FAIL " : "ok   ")
+	      << "items in water stay inert failures=" << Failures << std::endl;
+    TotalFailures += Failures;
+  }
+
   /* G4: weather ownership across a real transfer. A wet wilderness must keep
      its binding and phase when a destination is refused, and hand the binding
      to a town when the move succeeds. */

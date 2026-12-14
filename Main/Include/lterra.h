@@ -174,9 +174,9 @@ class glterrain : public lterrain, public gterrain
   DATA_BASE_VALUE(int, OKVisualEffects);
   virtual col16 GetMaterialColorA(int) const;
   DATA_BASE_VALUE(col16, TintColor);
-  /* A large body of liquid: anything spilled onto it mixes in and leaves no
-     stain. */
-  virtual truth AbsorbsSpilledLiquids() const { return false; }
+  /* A large body of liquid (pool, pond, sea, lake): anything spilled onto it
+     mixes in and leaves no stain, and items lying in it are not underfoot. */
+  virtual truth IsBodyOfLiquid() const { return false; }
   virtual DATA_BASE_VALUE_WITH_PARAMETER(col16, MaterialColorB, int);
   virtual DATA_BASE_VALUE_WITH_PARAMETER(col16, MaterialColorC, int);
   virtual DATA_BASE_VALUE_WITH_PARAMETER(col16, MaterialColorD, int);
