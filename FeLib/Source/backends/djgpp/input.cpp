@@ -26,7 +26,7 @@ void globalwindowhandler::Init()
 {
 }
 
-void globalwindowhandler::SetQuitMessageHandler(truth (*))
+void globalwindowhandler::SetQuitMessageHandler(truth (*)())
 {
 }
 
