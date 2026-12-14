@@ -220,6 +220,33 @@ inline inputfile& operator>>(inputfile& SaveFile, ulong& Value)
   return SaveFile;
 }
 
+/* time_t is long long on 64-bit Windows (it is long elsewhere), and the
+   highscore file stores time_t values. */
+
+inline outputfile& operator<<(outputfile& SaveFile, long long Value)
+{
+  SaveFile.Write(reinterpret_cast<char*>(&Value), sizeof(Value));
+  return SaveFile;
+}
+
+inline inputfile& operator>>(inputfile& SaveFile, long long& Value)
+{
+  SaveFile.Read(reinterpret_cast<char*>(&Value), sizeof(Value));
+  return SaveFile;
+}
+
+inline outputfile& operator<<(outputfile& SaveFile, unsigned long long Value)
+{
+  SaveFile.Write(reinterpret_cast<char*>(&Value), sizeof(Value));
+  return SaveFile;
+}
+
+inline inputfile& operator>>(inputfile& SaveFile, unsigned long long& Value)
+{
+  SaveFile.Read(reinterpret_cast<char*>(&Value), sizeof(Value));
+  return SaveFile;
+}
+
 inline outputfile& operator<<(outputfile& SaveFile, unsigned Value)
 {
   SaveFile.Write(reinterpret_cast<char*>(&Value), sizeof(Value));

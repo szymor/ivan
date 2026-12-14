@@ -84,10 +84,15 @@ if(IVAN_BACKEND MATCHES "^sdl")
   target_compile_definitions(ivan_build_flags INTERFACE USE_SDL)
 endif()
 
-target_compile_definitions(ivan_build_flags INTERFACE
-  "DATADIR=\"${IVAN_DATADIR}\""
-  "LOCAL_STATE_DIR=\"${IVAN_LOCALSTATEDIR}\""
-)
+# Only the Linux/macOS code paths use these; Windows and DOS builds look
+# for their files relative to the current directory. On Windows a DATADIR
+# macro would also clash with the DATADIR type in <objidl.h>.
+if(UNIX)
+  target_compile_definitions(ivan_build_flags INTERFACE
+    "DATADIR=\"${IVAN_DATADIR}\""
+    "LOCAL_STATE_DIR=\"${IVAN_LOCALSTATEDIR}\""
+  )
+endif()
 
 if(IVAN_WIZARD)
   target_compile_definitions(ivan_build_flags INTERFACE WIZARD)
