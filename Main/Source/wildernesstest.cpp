@@ -273,6 +273,27 @@ namespace
     return IsDecorationTerrain(O) && O->GetConfig() == PALM;
   }
 
+  /* Water on a generated wilderness map must be named for what it is: open
+     sea on an ocean map, a lake (pond or oasis) everywhere else, never the
+     town pool. Returns how many liquid squares carry the wrong kind. */
+  int WrongWaterKind(level* L, int Type)
+  {
+    int Expected = Type == OCEAN_LEVEL ? SEA : LAKE;
+    int Wrong = 0;
+
+    for(int x = 0; x < L->GetXSize(); ++x)
+      for(int y = 0; y < L->GetYSize(); ++y)
+      {
+	glterrain* G = L->GetLSquare(x, y)->GetGLTerrain();
+
+	if(!strcmp(G->GetProtoType()->GetClassID(), "liquidterrain")
+	   && G->GetConfig() != Expected)
+	  ++Wrong;
+      }
+
+    return Wrong;
+  }
+
   /* Jungle fruit: counts the bananas lying on a fresh map and how many of them
      are neither under a palm nor right next to one. */
   int CountBananas(level* L, int& Misplaced)
@@ -2258,7 +2279,7 @@ int WildernessTest(int Seeds)
     int EntryFailures = 0;
     int ReachFailures = 0;
     int CorridorFail = 0;
-    int FruitFailures = 0;
+    int FruitFailures = 0; /* also counts water of the wrong kind */
     int Bananas = 0;
 
     for(int s = 0; s < Seeds; ++s)
@@ -2302,6 +2323,16 @@ int WildernessTest(int Seeds)
       {
 	std::cout << "  FAIL " << Biome.Name << " seed " << s << " has "
 		  << Here << " banana(s), " << Misplaced << " misplaced"
+		  << std::endl;
+	++FruitFailures;
+      }
+
+      int WrongWater = WrongWaterKind(L, Biome.Type);
+
+      if(WrongWater)
+      {
+	std::cout << "  FAIL " << Biome.Name << " seed " << s << " has "
+		  << WrongWater << " water square(s) of the wrong kind"
 		  << std::endl;
 	++FruitFailures;
       }

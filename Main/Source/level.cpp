@@ -2187,7 +2187,7 @@ void WildernessPlaceWetFeatures(const wildernessbiome& P,
       }
     }
 
-    WildernessPlaceWater(Map, Center, 1 + RAND_N(P.WaterMaxRadius), POOL,
+    WildernessPlaceWater(Map, Center, 1 + RAND_N(P.WaterMaxRadius), LAKE,
 			 XSize, YSize);
   }
 }
@@ -2372,7 +2372,7 @@ void level::GenerateDesert()
   {
     v2 Center(5 + RAND_N(Max(1, XSize - 10)), 5 + RAND_N(Max(1, YSize - 10)));
     int Radius = 1 + RAND_N(2);
-    WildernessPlaceWater(Map, Center, Radius, POOL, XSize, YSize);
+    WildernessPlaceWater(Map, Center, Radius, LAKE, XSize, YSize);
 
     int GroundRadius = Radius + 2;
 
@@ -2628,7 +2628,7 @@ void level::GenerateOcean()
 {
   for(int x = 0; x < XSize; ++x)
     for(int y = 0; y < YSize; ++y)
-      Map[x][y]->SetLTerrain(liquidterrain::Spawn(POOL), 0);
+      Map[x][y]->SetLTerrain(liquidterrain::Spawn(SEA), 0);
 }
 
 /* Builds a complete outdoor wilderness level for one world-map tile. The
@@ -2932,7 +2932,7 @@ void level::MakeWildernessPassable(int X, int Y, int GroundConfig, truth Ocean)
     Square->ChangeOLTerrain(0);
 
   if(Ocean)
-    Square->ChangeGLTerrain(liquidterrain::Spawn(POOL));
+    Square->ChangeGLTerrain(liquidterrain::Spawn(SEA));
   else
     Square->ChangeGLTerrain(solidterrain::Spawn(GroundConfig));
 }

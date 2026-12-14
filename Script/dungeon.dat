@@ -3312,7 +3312,7 @@ Dungeon WILDERNESS_OCEAN;
     EnchantmentMinusChanceDelta = 0;
     EnchantmentPlusChanceBase = 0;
     EnchantmentPlusChanceDelta = 0;
-    FillSquare = liquidterrain(POOL), 0;
+    FillSquare = liquidterrain(SEA), 0;
     Type = OCEAN_LEVEL;
     Description = "open sea";
     ShortDescription = "Ocean";

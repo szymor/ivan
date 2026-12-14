@@ -165,4 +165,22 @@ liquidterrain /* glterrain-> */
     UseBorderTiles = true;
     BorderTilePriority = 10;
   }
+
+  /* Open water of a wilderness ocean map. It fills the whole map, so it has
+     no shoreline to draw. */
+  Config SEA;
+  {
+    NameSingular = "sea";
+    SitMessage = "You sit on the sea. The waves close over your head. You feel stupid.";
+  }
+
+  /* Wilderness ponds and desert oases: natural water with a shoreline that
+     blends into the surrounding ground. */
+  Config LAKE;
+  {
+    NameSingular = "lake";
+    SitMessage = "You sit on the lake. Oddly enough, you sink. You feel stupid.";
+    UseBorderTiles = true;
+    BorderTilePriority = 10;
+  }
 }
