@@ -2031,6 +2031,9 @@ struct wildernessbiome
   int WallPermille;         /* glacier ice-mass coverage, per mille */
   int FractureArea;         /* squares per raised fracture line, 0 for none */
   int Boulder;              /* 0: random rock; otherwise an explicit config */
+  int FruitTree;            /* decoration config that drops fruit, 0 for none */
+  int FruitMin;             /* fruit items placed per map, inclusive range */
+  int FruitMax;
 };
 
 wildernessbiome WildernessBiomeForType(int Type)
@@ -2061,6 +2064,9 @@ wildernessbiome WildernessBiomeForType(int Type)
      P.WaterArea = 1600;
      P.WaterChance = 55;
      P.WaterMaxRadius = 4;
+     P.FruitTree = PALM;
+     P.FruitMin = 4;
+     P.FruitMax = 10;
      break;
 
    case LEAFY_FOREST:
@@ -2657,6 +2663,7 @@ void level::GenerateWilderness()
   }
 
   PrepareWildernessEntry();
+  PlaceWildernessFruit();
   PopulateWilderness(v2(XSize / 2, YSize / 2));
 
   for(int x = 0; x < XSize; ++x)
@@ -3123,6 +3130,64 @@ static const wildernessspawn WildernessOceanSpawns[] =
 {
   { "dolphin", 0, 80, 0, 3 }
 };
+
+/* Fallen fruit lying under the biome's fruit trees: a one-time, finite food
+   supply created with the map. It runs after the entry and routes are carved,
+   so every tree it picks survives into the finished map. Bananas fall under a
+   walkable palm; a palm that cannot be stood on drops its fruit on a walkable
+   neighbour instead. */
+void level::PlaceWildernessFruit()
+{
+  const wildernessbiome P = WildernessBiomeForType(*LevelScript->GetType());
+
+  if(!P.FruitTree || P.FruitMax <= 0)
+    return;
+
+  std::vector<v2> Spots;
+
+  for(int x = 0; x < XSize; ++x)
+    for(int y = 0; y < YSize; ++y)
+    {
+      olterrain* O = Map[x][y]->GetOLTerrain();
+
+      if(!O || O->GetType() != decoration::ProtoType.GetIndex()
+	 || O->GetConfig() != P.FruitTree)
+	continue;
+
+      if(Map[x][y]->GetWalkability() & WALK)
+      {
+	Spots.push_back(v2(x, y));
+	continue;
+      }
+
+      for(int d = 0; d < 8; ++d)
+      {
+	v2 Pos = v2(x, y) + game::GetMoveVector(d);
+
+	if(IsValidPos(Pos) && Map[Pos.X][Pos.Y]->GetWalkability() & WALK
+	   && !Map[Pos.X][Pos.Y]->GetOLTerrain())
+	{
+	  Spots.push_back(Pos);
+	  break;
+	}
+      }
+    }
+
+  if(Spots.empty())
+    return;
+
+  int Count = P.FruitMax > P.FruitMin
+    ? P.FruitMin + RAND_N(P.FruitMax - P.FruitMin + 1) : P.FruitMin;
+
+  for(int c = 0; c < Count && !Spots.empty(); ++c)
+  {
+    int Index = RAND_N(Spots.size());
+    v2 Pos = Spots[Index];
+    Spots[Index] = Spots.back();
+    Spots.pop_back();
+    Map[Pos.X][Pos.Y]->GetStack()->AddItem(banana::Spawn());
+  }
+}
 
 void level::PopulateWilderness(v2 Center)
 {

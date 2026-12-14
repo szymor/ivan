@@ -268,6 +268,49 @@ namespace
     return O && !strcmp(O->GetProtoType()->GetClassID(), "decoration");
   }
 
+  bool IsPalm(const olterrain* O)
+  {
+    return IsDecorationTerrain(O) && O->GetConfig() == PALM;
+  }
+
+  /* Jungle fruit: counts the bananas lying on a fresh map and how many of them
+     are neither under a palm nor right next to one. */
+  int CountBananas(level* L, int& Misplaced)
+  {
+    int Count = 0;
+    Misplaced = 0;
+
+    for(int x = 0; x < L->GetXSize(); ++x)
+      for(int y = 0; y < L->GetYSize(); ++y)
+      {
+	stack* St = L->GetLSquare(x, y)->GetStack();
+	int Here = 0;
+
+	for(int i = 0; i < St->GetItems(); ++i)
+	  if(St->GetItem(i)->IsBanana())
+	    ++Here;
+
+	if(!Here)
+	  continue;
+
+	Count += Here;
+	bool NearPalm = IsPalm(L->GetLSquare(x, y)->GetOLTerrain());
+
+	for(int d = 0; d < 8 && !NearPalm; ++d)
+	{
+	  v2 Pos = v2(x, y) + game::GetMoveVector(d);
+
+	  if(L->IsValidPos(Pos) && IsPalm(L->GetLSquare(Pos)->GetOLTerrain()))
+	    NearPalm = true;
+	}
+
+	if(!NearPalm || !(L->GetLSquare(x, y)->GetWalkability() & WALK))
+	  Misplaced += Here;
+      }
+
+    return Count;
+  }
+
   /* S3.6: every slot the diagnostic asks for must be inside the container and
      must never be the reserved world-map sentinel. */
   int TestSlot(int S)
@@ -2215,6 +2258,8 @@ int WildernessTest(int Seeds)
     int EntryFailures = 0;
     int ReachFailures = 0;
     int CorridorFail = 0;
+    int FruitFailures = 0;
+    int Bananas = 0;
 
     for(int s = 0; s < Seeds; ++s)
     {
@@ -2246,6 +2291,20 @@ int WildernessTest(int Seeds)
 	CorridorFail += CorridorFailures(L);
 
       TallyBiome(L, Biome.Type, Allowed, AllowedSize, Biome.Name, Count, s);
+
+      /* Only the jungle drops fruit: 4..10 bananas, each lying on a walkable
+	 square under or beside a palm. */
+      int Misplaced;
+      int Here = CountBananas(L, Misplaced);
+      Bananas += Here;
+
+      if(Biome.Type == JUNGLE ? Here < 4 || Here > 10 || Misplaced : Here != 0)
+      {
+	std::cout << "  FAIL " << Biome.Name << " seed " << s << " has "
+		  << Here << " banana(s), " << Misplaced << " misplaced"
+		  << std::endl;
+	++FruitFailures;
+      }
 
       game::SetCurrentArea(0);
       game::SetCurrentLevel(0);
@@ -2395,7 +2454,7 @@ int WildernessTest(int Seeds)
     }
 
     int Failures = EntryFailures + ReachFailures + CorridorFail
-      + Count.BadCreatures + TerrainFailures;
+      + Count.BadCreatures + TerrainFailures + FruitFailures;
 
     std::cout << (Failures ? "FAIL " : "ok   ") << Biome.Name
 	      << " creatures=" << Count.Creatures
@@ -2415,6 +2474,7 @@ int WildernessTest(int Seeds)
 	      << " reachFail=" << ReachFailures
 	      << " corridorFail=" << CorridorFail
 	      << " badTree=" << Count.BadTreeConfig
+	      << " bananas=" << Bananas
 	      << " bad=" << Count.BadCreatures << std::endl;
 
     TotalFailures += Failures;

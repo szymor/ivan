@@ -214,6 +214,7 @@ class level : public area
   void InitializeRuntimeStats();
   void RestoreNonSerializedStats();
   void PopulateWilderness(v2);
+  void PlaceWildernessFruit();
   void PrepareWildernessEntry();
   int GetWildernessGroundConfig() const;
   void ForceWildernessExitRoutes(v2);
