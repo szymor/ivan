@@ -9,6 +9,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "IVAN_WIZARD": "ON",
         "IVAN_DATADIR": "${sourceDir}/build/share",
         "IVAN_LOCALSTATEDIR": "${sourceDir}/build/var/ivan"
       }
