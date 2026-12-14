@@ -15,10 +15,15 @@
 
 #include <vector>
 #include <ctime>
+#include <cstdlib>
 
 #include "festring.h"
 
-#ifdef LINUX
+#if defined(LINUX) && defined(IVAN_PORTABLE)
+/* Portable builds keep the highscores with the saves (~/IvanSave/), since
+   the directory the game was unpacked into may not be writable. */
+#define HIGH_SCORE_FILENAME (festring(getenv("HOME")) + "/IvanSave/ivan-highscore.scores")
+#elif defined(LINUX)
 #define HIGH_SCORE_FILENAME LOCAL_STATE_DIR "/ivan-highscore.scores"
 #endif
 

@@ -21,6 +21,16 @@
 #include <direct.h>
 #endif
 
+#ifdef IVAN_PORTABLE
+#include <climits>
+#include <cstdlib>
+#include <cstring>
+#include <unistd.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
+#endif
+
 #include "whandler.h"
 #include "hscore.h"
 #include "rawbit.h"
@@ -251,6 +261,10 @@ truth game::Init(const festring& Name)
 
 #ifdef LINUX
   mkdir(GetSaveDir().CStr(), S_IRWXU|S_IRWXG);
+#endif
+
+#ifdef IVAN_PORTABLE
+  mkdir(GetBoneDir().CStr(), S_IRWXU|S_IRWXG);
 #endif
 
 #ifdef WIN32
@@ -2644,9 +2658,51 @@ festring game::GetSaveDir()
 #endif
 }
 
+#ifdef IVAN_PORTABLE
+
+/* The directory holding the running executable, with a trailing slash.
+   Portable builds keep Script/ and Graphics/ next to the executable, so the
+   game finds them wherever the archive was unpacked and whatever the current
+   directory is (Finder, for one, starts programs in $HOME). */
+
+static festring ExecutableDir()
+{
+  char Path[PATH_MAX];
+
+#ifdef __APPLE__
+  char Raw[PATH_MAX];
+  uint32_t Size = sizeof(Raw);
+
+  if(_NSGetExecutablePath(Raw, &Size) != 0 || !realpath(Raw, Path))
+    return "./";
+#else
+  ssize_t Length = readlink("/proc/self/exe", Path, sizeof(Path) - 1);
+
+  if(Length <= 0)
+    return "./";
+
+  Path[Length] = 0;
+#endif
+
+  char* Slash = strrchr(Path, '/');
+
+  if(!Slash)
+    return "./";
+
+  Slash[1] = 0;
+  festring Dir;
+  Dir << Path;
+  return Dir;
+}
+
+#endif
+
 festring game::GetGameDir()
 {
-#ifdef LINUX
+#ifdef IVAN_PORTABLE
+  static festring Dir = ExecutableDir();
+  return Dir;
+#elif defined(LINUX)
   return DATADIR "/ivan/";
 #endif
 
@@ -2657,7 +2713,11 @@ festring game::GetGameDir()
 
 festring game::GetBoneDir()
 {
-#ifdef LINUX
+#ifdef IVAN_PORTABLE
+  /* The executable's directory may not be writable, so bones go with the
+     saves in the player's home directory. */
+  return GetSaveDir() + "Bones/";
+#elif defined(LINUX)
   return LOCAL_STATE_DIR "/Bones/";
 #endif
 

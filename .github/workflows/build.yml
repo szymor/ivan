@@ -1,0 +1,294 @@
+# Builds IVAN for Linux, Windows and macOS (SDL3 backend) and for DOS (DJGPP
+# backend; there is no SDL3 for DOS), all without wizard mode.
+#
+# Every run uploads one archive per platform as a workflow artifact. A push
+# to master whose builds all succeed is also published as a GitHub release
+# tagged build-<commit>; the releases (and tags) of earlier builds are then
+# deleted, so only the newest build stays published.
+
+name: Build
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Pinned so every platform ships the same SDL.
+  SDL3_TAG: release-3.4.22
+  DJGPP_URL: https://github.com/andrewwutw/build-djgpp/releases/download/v3.4/djgpp-linux64-gcc1220.tar.bz2
+  CWSDPMI_URL: https://www.delorie.com/pub/djgpp/current/v2misc/csdpmi7b.zip
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        # SDL3 loads X11/Wayland at run time; these headers only let it
+        # build support for them.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
+            libxi-dev libxss-dev libxfixes-dev libxkbcommon-dev \
+            libwayland-dev wayland-protocols libdecor-0-dev \
+            libegl-dev libgl-dev libdrm-dev libgbm-dev \
+            libasound2-dev libpulse-dev
+
+      - name: Cache SDL3
+        id: sdl3-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/sdl3
+          key: sdl3-${{ env.SDL3_TAG }}-linux-static
+
+      - name: Build SDL3 (static)
+        if: steps.sdl3-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "$SDL3_TAG" https://github.com/libsdl-org/SDL.git "$RUNNER_TEMP/sdl3-src"
+          cmake -S "$RUNNER_TEMP/sdl3-src" -B "$RUNNER_TEMP/sdl3-build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=OFF -DSDL_STATIC=ON \
+            -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF \
+            -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+            -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/sdl3"
+          cmake --build "$RUNNER_TEMP/sdl3-build"
+          cmake --install "$RUNNER_TEMP/sdl3-build"
+
+      - name: Build IVAN
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DIVAN_BACKEND=sdl3 -DIVAN_WIZARD=OFF -DIVAN_PORTABLE=ON \
+            -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/sdl3"
+          cmake --build build
+
+      - name: Smoke test
+        run: ./build/ivan --version
+
+      - name: Package
+        id: package
+        run: |
+          name="ivan-linux-x86_64-$(git rev-parse --short HEAD)"
+          mkdir -p "dist/$name"
+          cp build/ivan README.md COPYING LICENSING "dist/$name/"
+          cp -r Script Graphics "dist/$name/"
+          tar -C dist -czf "$name.tar.gz" "$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ivan-linux
+          path: ${{ steps.package.outputs.name }}.tar.gz
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    env:
+      # One binary for both Apple Silicon and Intel Macs.
+      ARCHS: arm64;x86_64
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: brew install ninja
+
+      - name: Cache SDL3
+        id: sdl3-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/sdl3
+          key: sdl3-${{ env.SDL3_TAG }}-macos-universal-static-${{ env.MACOSX_DEPLOYMENT_TARGET }}
+
+      - name: Build SDL3 (static, universal)
+        if: steps.sdl3-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "$SDL3_TAG" https://github.com/libsdl-org/SDL.git "$RUNNER_TEMP/sdl3-src"
+          cmake -S "$RUNNER_TEMP/sdl3-src" -B "$RUNNER_TEMP/sdl3-build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=OFF -DSDL_STATIC=ON \
+            -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF \
+            -DCMAKE_OSX_ARCHITECTURES="$ARCHS" \
+            -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/sdl3"
+          cmake --build "$RUNNER_TEMP/sdl3-build"
+          cmake --install "$RUNNER_TEMP/sdl3-build"
+
+      - name: Build IVAN
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DIVAN_BACKEND=sdl3 -DIVAN_WIZARD=OFF -DIVAN_PORTABLE=ON \
+            -DCMAKE_OSX_ARCHITECTURES="$ARCHS" \
+            -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/sdl3"
+          cmake --build build
+
+      - name: Smoke test
+        run: |
+          lipo -info build/ivan
+          ./build/ivan --version
+
+      - name: Package
+        id: package
+        run: |
+          name="ivan-macos-universal-$(git rev-parse --short HEAD)"
+          mkdir -p "dist/$name"
+          cp build/ivan README.md COPYING LICENSING "dist/$name/"
+          cp -r Script Graphics "dist/$name/"
+          tar -C dist -czf "$name.tar.gz" "$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ivan-macos
+          path: ${{ steps.package.outputs.name }}.tar.gz
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git zip
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-sdl3
+
+      - name: Build IVAN
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DIVAN_BACKEND=sdl3 -DIVAN_WIZARD=OFF \
+            -DCMAKE_EXE_LINKER_FLAGS="-static-libgcc -static-libstdc++"
+          cmake --build build
+
+      - name: Package
+        id: package
+        run: |
+          name="ivan-windows-x86_64-$(git rev-parse --short HEAD)"
+          mkdir -p "dist/$name"
+          cp build/ivan.exe README.md COPYING LICENSING "dist/$name/"
+          cp -r Script Graphics "dist/$name/"
+          # Ship every DLL the game needs from the MSYS2 environment
+          # (SDL3.dll and whatever it pulls in); system DLLs stay out.
+          ldd build/ivan.exe | awk '$3 ~ /^\/ucrt64\// { print $3 }' | sort -u | while read -r dll; do
+            cp "$dll" "dist/$name/"
+          done
+          ls "dist/$name"
+          (cd dist && zip -qr "../$name.zip" "$name")
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        run: ./dist/${{ steps.package.outputs.name }}/ivan.exe --version
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ivan-windows
+          path: ${{ steps.package.outputs.name }}.zip
+          if-no-files-found: error
+
+  dos:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the DJGPP cross-compiler
+        run: |
+          curl -fsSL "$DJGPP_URL" | tar -xj -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/djgpp/bin" >> "$GITHUB_PATH"
+
+      - name: Build IVAN
+        run: |
+          make -f ivandj.mak -j"$(nproc)" \
+            CXX=i586-pc-msdosdjgpp-g++ \
+            IVAN_VERSION="$(git rev-parse --short HEAD)"
+
+      - name: Package
+        id: package
+        # CWSDPMI is the DPMI server DJGPP programs need under plain DOS.
+        run: |
+          name="ivan-dos-$(git rev-parse --short HEAD)"
+          mkdir -p "dist/$name"
+          cp IVAN.exe "dist/$name/IVAN.EXE"
+          cp README.md "dist/$name/README.TXT"
+          cp COPYING "dist/$name/COPYING.TXT"
+          cp LICENSING "dist/$name/LICENSE.TXT"
+          cp -r Script Graphics "dist/$name/"
+          curl -fsSL -o "$RUNNER_TEMP/csdpmi.zip" "$CWSDPMI_URL"
+          unzip -j -C -o "$RUNNER_TEMP/csdpmi.zip" 'bin/cwsdpmi.exe' -d "dist/$name/"
+          (cd dist && zip -qr "../$name.zip" "$name")
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ivan-dos
+          path: ${{ steps.package.outputs.name }}.zip
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: [linux, macos, windows, dos]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    # Two pushes in quick succession must not delete each other's release.
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Check that this is still the newest commit
+        id: newest
+        # Builds of an older push can finish after those of a newer one;
+        # publishing them then would delete the newer release.
+        run: |
+          head="$(git ls-remote origin refs/heads/master | cut -f1)"
+          if [ "$head" = "$GITHUB_SHA" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "master has moved on to $head; not publishing $GITHUB_SHA"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish this build
+        if: steps.newest.outputs.publish == 'true'
+        run: |
+          hash="$(git rev-parse --short HEAD)"
+          tag="build-$hash"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          gh release create "$tag" artifacts/* \
+            --target "$GITHUB_SHA" \
+            --title "IVAN $hash" \
+            --notes "Automatic build of commit $GITHUB_SHA (SDL3 for Linux, Windows and macOS; DJGPP for DOS; no wizard mode)." \
+            --latest
+
+      - name: Delete earlier builds
+        if: steps.newest.outputs.publish == 'true'
+        run: |
+          gh release list --limit 1000 --json tagName --jq '.[].tagName' |
+            { grep '^build-' || true; } | { grep -vx "$TAG" || true; } | while read -r old; do
+              echo "Deleting $old"
+              gh release delete "$old" --cleanup-tag --yes
+            done

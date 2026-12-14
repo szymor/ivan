@@ -7,7 +7,8 @@ CMake build (recommended)
 Requirements:
 
    CMake 3.20 or newer
-   SDL 1.2 development files (library + headers)
+   SDL 1.2, 2 or 3 development files (library + headers), matching
+   IVAN_BACKEND (default sdl3)
    any C++17 compiler (GCC, Clang, MSVC)
 
 Development build -- builds straight into the build tree and runs
@@ -41,6 +42,17 @@ Useful cache options (pass them to cmake -S/-B or with cmake-gui):
                                setgid bit on the binary (the Bones/ directory
                                and the highscore file themselves are always
                                created on install)
+   -DIVAN_PORTABLE=ON          Linux/macOS: look for Script/ and Graphics/
+                               next to the executable, and keep the
+                               highscores and Bones/ in ~/IvanSave/, so the
+                               game runs from wherever it is unpacked
+                               (default OFF; IVAN_DATADIR and
+                               IVAN_LOCALSTATEDIR are then unused). Windows
+                               and DOS builds always work this way, relative
+                               to the current directory.
+   -DIVAN_VERSION_OVERRIDE=TEXT
+                               version to show instead of the git commit,
+                               for builds outside a git checkout
    -DIVAN_DATADIR=DIR          directory whose ivan/ subdirectory holds
                                Script/ and Graphics/ (compiled in)
    -DIVAN_LOCALSTATEDIR=DIR    directory for the highscore file and
@@ -51,6 +63,34 @@ Note: DATADIR and LOCAL_STATE_DIR are baked into the binary, as they
 always were, so they are taken from the configure step -- installing
 with a different --prefix than the configured CMAKE_INSTALL_PREFIX
 moves the files but not the paths the game looks for.
+
+The game has no version number: it shows the git commit it was built
+from (for example "ee74ed7", or "ee74ed7-dirty" with uncommitted
+changes), regenerated on every build. Outside a git checkout it shows
+"unknown" unless IVAN_VERSION_OVERRIDE is set.
+
+Automatic builds (GitHub Actions)
+---------------------------------
+
+.github/workflows/build.yml builds the game on every push and pull
+request, without wizard mode:
+
+   Linux     SDL3 (linked in), IVAN_PORTABLE   ivan-linux-x86_64-<commit>.tar.gz
+   macOS     SDL3 (linked in), IVAN_PORTABLE,  ivan-macos-universal-<commit>.tar.gz
+             arm64 + x86_64
+   Windows   SDL3, MSYS2 UCRT64 (MinGW GCC),   ivan-windows-x86_64-<commit>.zip
+             needed DLLs shipped alongside
+   DOS       DJGPP cross-compiler, ivandj.mak, ivan-dos-<commit>.zip
+             CWSDPMI.EXE included
+
+Each archive is attached to the run as an artifact. When all four builds
+of a push to master succeed, they are published as a GitHub release
+tagged build-<commit>, and the releases and tags of earlier builds are
+deleted, so only the newest build stays published.
+
+The macOS build is not signed: macOS blocks it on first launch until it
+is allowed in System Settings > Privacy & Security (or the quarantine
+flag is removed with: xattr -dr com.apple.quarantine <folder>).
 
 Wilderness diagnostic mode
 --------------------------
@@ -294,6 +334,14 @@ Legacy DOS (DJGPP) build:
 If you have DJGPP installed, type:
 
 make -f ivandj.mak
+
+With a DJGPP cross-compiler (for example on Linux), name it:
+
+make -f ivandj.mak CXX=i586-pc-msdosdjgpp-g++
+
+Wizard mode is off unless you add WIZARD=1. The game shows the version
+"unknown" unless you pass one, e.g. IVAN_VERSION=$(git rev-parse --short HEAD).
+Running the game under plain DOS needs a DPMI server such as CWSDPMI.
 
 --------------------------------------
 

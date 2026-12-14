@@ -21,6 +21,9 @@ option(IVAN_WILDERNESS_TEST
         OFF)
 set(IVAN_VERSION_OVERRIDE "" CACHE STRING
     "Fixed version string to show instead of the git commit, for builds outside a git checkout")
+option(IVAN_PORTABLE
+       "Linux/macOS: find Script/ and Graphics/ next to the executable, and keep highscores and bones in ~/IvanSave/, so the game runs from wherever it is unpacked (Windows and DOS builds always work this way)"
+       OFF)
 option(IVAN_INSTALL_PERMS
        "On install: additionally chown/chgrp the highscore file, Bones/ and the binary to the 'games' group and set the binary's setgid bit (needs root)"
        OFF)
@@ -88,6 +91,10 @@ target_compile_definitions(ivan_build_flags INTERFACE
 
 if(IVAN_WIZARD)
   target_compile_definitions(ivan_build_flags INTERFACE WIZARD)
+endif()
+
+if(IVAN_PORTABLE AND UNIX)
+  target_compile_definitions(ivan_build_flags INTERFACE IVAN_PORTABLE)
 endif()
 
 if(IVAN_WILDERNESS_TEST)
