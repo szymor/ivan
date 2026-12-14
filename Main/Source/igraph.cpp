@@ -21,6 +21,7 @@
 #include "object.h"
 #include "allocate.h"
 #include "whandler.h"
+#include "version.h"
 
 rawbitmap* igraph::RawGraphic[RAW_TYPES];
 bitmap* igraph::Graphic[GRAPHIC_TYPES];

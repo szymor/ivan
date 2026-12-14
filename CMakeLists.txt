@@ -7,7 +7,9 @@
 
 cmake_minimum_required(VERSION 3.20)
 
-project(ivan VERSION 0.50 LANGUAGES CXX)
+# The game has no version number: it identifies itself by the git commit it
+# was built from (see cmake/IvanVersion.cmake and Main/Include/version.h).
+project(ivan LANGUAGES CXX)
 
 include(GNUInstallDirs)
 
@@ -17,6 +19,8 @@ option(IVAN_WIZARD "Enable wizard (cheat/debug) mode, as the old Windows builds 
 option(IVAN_WILDERNESS_TEST
         "Build the --wildernesstest diagnostic mode that generates and validates wilderness maps headlessly"
         OFF)
+set(IVAN_VERSION_OVERRIDE "" CACHE STRING
+    "Fixed version string to show instead of the git commit, for builds outside a git checkout")
 option(IVAN_INSTALL_PERMS
        "On install: additionally chown/chgrp the highscore file, Bones/ and the binary to the 'games' group and set the binary's setgid bit (needs root)"
        OFF)

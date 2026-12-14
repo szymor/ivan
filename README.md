@@ -1,4 +1,4 @@
-# Iter Vehemens ad Necem v0.50
+# Iter Vehemens ad Necem
 
 For news and updates view the project page at
 <https://github.com/szymor/ivan>.

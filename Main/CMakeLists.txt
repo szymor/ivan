@@ -45,6 +45,27 @@ target_include_directories(ivan PRIVATE
 
 target_link_libraries(ivan PRIVATE FeLib)
 
+# IVAN_VERSION: the git commit, regenerated on every build (not only at
+# configure time), so the game never shows a stale hash. The header only
+# changes when the version does, and only the files that include version.h
+# recompile then.
+set(IVAN_VERSION_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
+
+add_custom_target(ivan_version
+  COMMAND ${CMAKE_COMMAND}
+          -DIVAN_SOURCE_DIR=${PROJECT_SOURCE_DIR}
+          -DIVAN_VERSION_FILE=${IVAN_VERSION_DIR}/ivanversion.h
+          -DIVAN_VERSION_OVERRIDE=${IVAN_VERSION_OVERRIDE}
+          -P ${PROJECT_SOURCE_DIR}/cmake/IvanVersion.cmake
+  BYPRODUCTS ${IVAN_VERSION_DIR}/ivanversion.h
+  COMMENT "Checking the IVAN version (git commit)"
+  VERBATIM
+)
+
+add_dependencies(ivan ivan_version)
+target_include_directories(ivan PRIVATE ${IVAN_VERSION_DIR})
+target_compile_definitions(ivan PRIVATE IVAN_HAVE_VERSION_HEADER)
+
 # Keep the binary at the top of the build tree (build/ivan), not build/Main/.
 set_target_properties(ivan PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}

@@ -24,6 +24,7 @@
 #include "igraph.h"
 #include "iconf.h"
 #include "whandler.h"
+#include "version.h"
 #include "hscore.h"
 #include "graphics.h"
 #include "script.h"
@@ -133,7 +134,7 @@ int Main(int argc, char **argv)
 				CONST_S("Released under the GNU\r"
 					"General Public License\r"
 					"More info: see COPYING\r"),
-				CONST_S("IVAN v" IVAN_VERSION "\r"));
+				CONST_S("IVAN " IVAN_VERSION "\r"));
 
     switch(Select)
     {
