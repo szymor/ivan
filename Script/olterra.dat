@@ -58,6 +58,7 @@ olterrain
   IsAlwaysTransparent = true;
   UseBorderTiles = false;
   BorderTilePriority = 0;
+  TintColor = 0; /* unused by over terrain */
   HasSecondaryMaterial = false;
   CreateWindowConfigurations = false;
   ShowThingsUnder = true;

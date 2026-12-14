@@ -378,7 +378,7 @@
 #define UNDERGROUND_LAKE 2
 /* Wilderness water: the open sea of ocean maps, and ponds and oases. */
 #define SEA 3
-#define LAKE 4
+#define POND 4
 
 #define BRICK_FINE 1
 #define BRICK_PROPAGANDA 2

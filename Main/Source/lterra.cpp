@@ -365,6 +365,14 @@ void glterrain::ModifyAnimationFrames(int& AF) const
     AF += AF << 3;
 }
 
+/* Water and other ground can carry its own tint in the script, so the sea
+   and wilderness ponds look different from the town pool while sharing its
+   material and picture. */
+col16 glterrain::GetMaterialColorA(int I) const
+{
+  return GetTintColor() ? GetTintColor() : lterrain::GetMaterialColorA(I);
+}
+
 v2 glterrain::GetBorderBitmapPos(v2 BasePos, int I) const
 {
   if(UseBorderTiles())

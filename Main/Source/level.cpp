@@ -2187,7 +2187,7 @@ void WildernessPlaceWetFeatures(const wildernessbiome& P,
       }
     }
 
-    WildernessPlaceWater(Map, Center, 1 + RAND_N(P.WaterMaxRadius), LAKE,
+    WildernessPlaceWater(Map, Center, 1 + RAND_N(P.WaterMaxRadius), POND,
 			 XSize, YSize);
   }
 }
@@ -2372,7 +2372,7 @@ void level::GenerateDesert()
   {
     v2 Center(5 + RAND_N(Max(1, XSize - 10)), 5 + RAND_N(Max(1, YSize - 10)));
     int Radius = 1 + RAND_N(2);
-    WildernessPlaceWater(Map, Center, Radius, LAKE, XSize, YSize);
+    WildernessPlaceWater(Map, Center, Radius, POND, XSize, YSize);
 
     int GroundRadius = Radius + 2;
 

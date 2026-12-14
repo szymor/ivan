@@ -274,11 +274,11 @@ namespace
   }
 
   /* Water on a generated wilderness map must be named for what it is: open
-     sea on an ocean map, a lake (pond or oasis) everywhere else, never the
+     sea on an ocean map, a pond (including oases) everywhere else, never the
      town pool. Returns how many liquid squares carry the wrong kind. */
   int WrongWaterKind(level* L, int Type)
   {
-    int Expected = Type == OCEAN_LEVEL ? SEA : LAKE;
+    int Expected = Type == OCEAN_LEVEL ? SEA : POND;
     int Wrong = 0;
 
     for(int x = 0; x < L->GetXSize(); ++x)
@@ -2266,12 +2266,14 @@ int WildernessTest(int Seeds)
     TotalFailures += Failures;
   }
 
-  /* Climbing out of water names the water itself: the sea, a lake, the
-     town pool. */
+  /* Each kind of water names itself when climbed out of (the sea, a pond, the
+     town pool) and is drawn in its own colour. */
   {
     int Failures = 0;
-    const int Configs[] = { POOL, SEA, LAKE };
-    const char* Expected[] = { "pool", "sea", "lake" };
+    const int Configs[] = { POOL, SEA, POND };
+    const char* Expected[] = { "pool", "sea", "pond" };
+    const col16 Tints[] = { MakeRGB16(144, 144, 240), MakeRGB16(64, 88, 208),
+			    MakeRGB16(104, 152, 136) };
 
     for(int c = 0; c < 3; ++c)
     {
@@ -2288,11 +2290,21 @@ int WildernessTest(int Seeds)
 	++Failures;
       }
 
+      /* The town pool keeps its material's colour; the sea and ponds are
+	 tinted by the script. */
+      if(W->GetMaterialColorA(0) != Tints[c])
+      {
+	std::cout << "  FAIL " << Expected[c] << " is drawn in colour "
+		  << W->GetMaterialColorA(0) << " instead of " << Tints[c]
+		  << std::endl;
+	++Failures;
+      }
+
       delete W;
     }
 
     std::cout << (Failures ? "FAIL " : "ok   ")
-	      << "water survive messages failures=" << Failures << std::endl;
+	      << "water names and colours failures=" << Failures << std::endl;
     TotalFailures += Failures;
   }
 

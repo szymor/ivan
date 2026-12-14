@@ -512,6 +512,7 @@ void databasecreator<type>::CreateLTerrainDataBaseMemberMap()
   ADD_MEMBER(MaterialColorB);
   ADD_MEMBER(MaterialColorC);
   ADD_MEMBER(MaterialColorD);
+  ADD_MEMBER(TintColor);
   ADD_MEMBER(SitMessage);
   ADD_MEMBER(ShowMaterial);
   ADD_MEMBER(AttachedGod);

@@ -53,6 +53,7 @@ struct lterraindatabase : public databasebase
   col16 MaterialColorB;
   col16 MaterialColorC;
   col16 MaterialColorD;
+  col16 TintColor; /* overrides the material's colour A when not 0 */
   festring SitMessage;
   int AttachedGod;
   int Walkability;
@@ -171,6 +172,8 @@ class glterrain : public lterrain, public gterrain
   virtual DATA_BASE_VALUE(const fearray<long>&, MaterialConfigChances);
   virtual DATA_BASE_VALUE(long, MaterialConfigChanceSum);
   DATA_BASE_VALUE(int, OKVisualEffects);
+  virtual col16 GetMaterialColorA(int) const;
+  DATA_BASE_VALUE(col16, TintColor);
   virtual DATA_BASE_VALUE_WITH_PARAMETER(col16, MaterialColorB, int);
   virtual DATA_BASE_VALUE_WITH_PARAMETER(col16, MaterialColorC, int);
   virtual DATA_BASE_VALUE_WITH_PARAMETER(col16, MaterialColorD, int);

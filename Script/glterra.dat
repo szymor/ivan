@@ -47,6 +47,7 @@ glterrain
   HasSecondaryMaterial = false;
   UseBorderTiles = false;
   BorderTilePriority = 0;
+  TintColor = 0; /* 0: the main material sets the colour */
 }
 
 solidterrain /* glterrain-> */
@@ -171,15 +172,17 @@ liquidterrain /* glterrain-> */
   Config SEA;
   {
     NameSingular = "sea";
+    TintColor = rgb16(64, 88, 208); /* deep, close to the world map ocean */
     SitMessage = "You sit on the sea. The waves close over your head. You feel stupid.";
   }
 
   /* Wilderness ponds and desert oases: natural water with a shoreline that
      blends into the surrounding ground. */
-  Config LAKE;
+  Config POND;
   {
-    NameSingular = "lake";
-    SitMessage = "You sit on the lake. Oddly enough, you sink. You feel stupid.";
+    NameSingular = "pond";
+    TintColor = rgb16(104, 152, 136); /* still water, murky with plants */
+    SitMessage = "You sit on the pond. Oddly enough, you sink. You feel stupid.";
     UseBorderTiles = true;
     BorderTilePriority = 10;
   }
