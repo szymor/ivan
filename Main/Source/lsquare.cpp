@@ -2249,7 +2249,10 @@ void lsquare::SpillFluid(character* Spiller, liquid* Liquid, truth ForceHit, tru
     GetStack()->SpillFluid(Spiller, Liquid, Liquid->GetVolume());
   }
 
-  if(Liquid->GetVolume() && !Liquid->IsSameAs(GLTerrain->GetMainMaterial()))
+  /* Whatever reaches the ground of a pool, pond, sea or lake dissolves in it,
+     so only solid ground keeps a stain. */
+  if(Liquid->GetVolume() && !GLTerrain->AbsorbsSpilledLiquids()
+     && !Liquid->IsSameAs(GLTerrain->GetMainMaterial()))
   {
     fluid* F = AddFluid(Liquid);
 

@@ -179,6 +179,7 @@ GLTERRAIN(liquidterrain, glterrain)
   virtual truth IsFatalToStay() const { return true; }
   virtual truth DipInto(item*, character*);
   virtual truth IsDipDestination() const { return true; }
+  virtual truth AbsorbsSpilledLiquids() const { return true; }
   virtual void SurviveEffect(character*);
   virtual void AddLocationDescription(festring&) const;
  protected:

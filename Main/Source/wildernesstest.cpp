@@ -3815,6 +3815,49 @@ int WildernessTest(int Seeds)
     TotalFailures += Failures;
   }
 
+  /* Liquid spilled into water dissolves: blood and water leave no stain on a
+     pool, pond or the sea, but still stain solid ground. */
+  {
+    int Failures = 0;
+    femath::SetSeed(889000);
+    level* L = SetupLocalSource(WILDERNESS_JUNGLE, TestSlot(1965));
+    ClearCreatures(L);
+
+    const int Configs[] = { POOL, POND, SEA };
+    const char* Names[] = { "pool", "pond", "sea" };
+
+    for(int c = 0; c < 3; ++c)
+    {
+      lsquare* Sq = L->GetLSquare(2 + c, 2);
+      Sq->ChangeOLTerrain(0);
+      Sq->ChangeGLTerrain(liquidterrain::Spawn(Configs[c]));
+      Sq->SpillFluid(0, liquid::Spawn(BLOOD, 200), false, false);
+      Sq->SpillFluid(0, liquid::Spawn(WATER, 200), false, false);
+
+      if(Sq->HasGroundFluidForTest())
+      {
+	std::cout << "  FAIL a spill left a stain on the " << Names[c]
+		  << std::endl;
+	++Failures;
+      }
+    }
+
+    lsquare* Ground = L->GetLSquare(2, 4);
+    Ground->ChangeOLTerrain(0);
+    Ground->ChangeGLTerrain(solidterrain::Spawn(GRASS_TERRAIN));
+    Ground->SpillFluid(0, liquid::Spawn(BLOOD, 200), false, false);
+
+    if(!Ground->HasGroundFluidForTest())
+    {
+      std::cout << "  FAIL blood spilled on grass left no stain" << std::endl;
+      ++Failures;
+    }
+
+    std::cout << (Failures ? "FAIL " : "ok   ")
+	      << "spills dissolve in water failures=" << Failures << std::endl;
+    TotalFailures += Failures;
+  }
+
   /* G4: weather ownership across a real transfer. A wet wilderness must keep
      its binding and phase when a destination is refused, and hand the binding
      to a town when the move succeeds. */
