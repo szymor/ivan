@@ -14,6 +14,7 @@
 #define __TERRA_H__
 
 #include "typedef.h"
+#include "festring.h"
 
 class character;
 class festring;
@@ -22,8 +23,8 @@ class terrain
 {
  public:
   virtual void StepOn(character*) { }
-  virtual const char* SurviveMessage() const;
-  virtual const char* MonsterSurviveMessage() const;
+  virtual festring SurviveMessage() const;
+  virtual festring MonsterSurviveMessage() const;
   virtual const char* DeathMessage() const;
   virtual const char* MonsterDeathVerb() const;
   virtual const char* ScoreEntry() const;

@@ -25,8 +25,8 @@ GWTERRAIN(ocean, gwterrain)
   virtual v2 GetBitmapPos(int) const;
   virtual int GetPriority() const { return 10; }
   virtual int GetAttachedDungeon() const { return WILDERNESS_OCEAN; }
-  virtual const char* SurviveMessage() const;
-  virtual const char* MonsterSurviveMessage() const;
+  virtual festring SurviveMessage() const;
+  virtual festring MonsterSurviveMessage() const;
   virtual const char* DeathMessage() const;
   virtual const char* MonsterDeathVerb() const;
   virtual const char* ScoreEntry() const;

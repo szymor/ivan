@@ -63,7 +63,7 @@ void square::RemoveCharacter()
   Flags |= STRONG_NEW_DRAW_REQUEST;
 }
 
-const char* square::SurviveMessage(character* Char) const
+festring square::SurviveMessage(character* Char) const
 {
   if(GetOTerrain() && !Char->CanMoveOn(GetOTerrain()))
     return GetOTerrain()->SurviveMessage();
@@ -71,7 +71,7 @@ const char* square::SurviveMessage(character* Char) const
     return GetGTerrain()->SurviveMessage();
 }
 
-const char* square::MonsterSurviveMessage(character* Char) const
+festring square::MonsterSurviveMessage(character* Char) const
 {
   if(GetOTerrain() && !Char->CanMoveOn(GetOTerrain()))
     return GetOTerrain()->MonsterSurviveMessage();

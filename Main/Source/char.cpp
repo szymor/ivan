@@ -3056,9 +3056,9 @@ void character::TestWalkability()
 	if(Square && CanMoveOn(Square) && IsFreeForMe(Square))
 	{
 	  if(IsPlayer())
-	    ADD_MESSAGE("%s.", SquareUnder->SurviveMessage(this));
+	    ADD_MESSAGE("%s.", SquareUnder->SurviveMessage(this).CStr());
 	  else if(CanBeSeenByPlayer())
-	    ADD_MESSAGE("%s %s.", CHAR_NAME(DEFINITE), SquareUnder->MonsterSurviveMessage(this));
+	    ADD_MESSAGE("%s %s.", CHAR_NAME(DEFINITE), SquareUnder->MonsterSurviveMessage(this).CStr());
 
 	  Move(Square->GetPos(), true); // actually, this shouldn't be a teleport move
 	  SquareUnder->SurviveEffect(this);

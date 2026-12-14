@@ -2266,6 +2266,36 @@ int WildernessTest(int Seeds)
     TotalFailures += Failures;
   }
 
+  /* Climbing out of water names the water itself: the sea, a lake, the
+     town pool. */
+  {
+    int Failures = 0;
+    const int Configs[] = { POOL, SEA, LAKE };
+    const char* Expected[] = { "pool", "sea", "lake" };
+
+    for(int c = 0; c < 3; ++c)
+    {
+      liquidterrain* W = liquidterrain::Spawn(Configs[c]);
+      festring Player = CONST_S("you manage to get out of the ");
+      festring Monster = CONST_S("manages to get out of the ");
+      Player << Expected[c];
+      Monster << Expected[c];
+
+      if(W->SurviveMessage() != Player || W->MonsterSurviveMessage() != Monster)
+      {
+	std::cout << "  FAIL " << Expected[c] << " says \""
+		  << W->SurviveMessage().CStr() << "\"" << std::endl;
+	++Failures;
+      }
+
+      delete W;
+    }
+
+    std::cout << (Failures ? "FAIL " : "ok   ")
+	      << "water survive messages failures=" << Failures << std::endl;
+    TotalFailures += Failures;
+  }
+
   /* S3.1/S3.2/S3.4: entry, corridor clearance, population whitelist resolved by
      configuration id, and biome-appropriate vegetation/obstacle terrain. */
   bool BatchWide = Seeds >= 8;

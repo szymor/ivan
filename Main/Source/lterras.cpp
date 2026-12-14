@@ -28,8 +28,21 @@ void fountain::InitMaterials(const materialscript* M, const materialscript* C, t
 
 void brokendoor::HasBeenHitByItem(character* Thrower, item*, int Damage) { ReceiveDamage(Thrower, Damage, PHYSICAL_DAMAGE); }
 
-const char* liquidterrain::SurviveMessage() const { return "you manage to get out of the pool"; }
-const char* liquidterrain::MonsterSurviveMessage() const { return "manages to get out of the pool"; }
+/* Named after the water itself, so climbing out of the sea, a lake or Oree's
+   blood lake does not claim to leave a pool. */
+festring liquidterrain::SurviveMessage() const
+{
+  festring Msg = CONST_S("you manage to get out of the ");
+  Msg << GetNameSingular();
+  return Msg;
+}
+
+festring liquidterrain::MonsterSurviveMessage() const
+{
+  festring Msg = CONST_S("manages to get out of the ");
+  Msg << GetNameSingular();
+  return Msg;
+}
 const char* liquidterrain::DeathMessage() const { return "you drown"; }
 const char* liquidterrain::MonsterDeathVerb() const { return "drowns"; }
 const char* liquidterrain::ScoreEntry() const { return "drowned"; }

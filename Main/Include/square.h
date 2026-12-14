@@ -45,8 +45,8 @@ class square
   virtual truth CanBeSeenFrom(v2, long, truth = false) const = 0;
   void SendNewDrawRequest() { Flags |= NEW_DRAW_REQUEST; }
   void SendStrongNewDrawRequest() { Flags |= STRONG_NEW_DRAW_REQUEST; }
-  const char* SurviveMessage(character*) const;
-  const char* MonsterSurviveMessage(character*) const;
+  festring SurviveMessage(character*) const;
+  festring MonsterSurviveMessage(character*) const;
   const char* DeathMessage(character*) const;
   const char* MonsterDeathVerb(character*) const;
   const char* ScoreEntry(character*) const;

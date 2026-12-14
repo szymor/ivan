@@ -15,10 +15,10 @@
 const char* ocean::GetNameStem() const { return "ocean"; }
 v2 ocean::GetBitmapPos(int Frame) const
 { return v2(48 + ((Frame << 3)&~8), 48); }
-const char* ocean::SurviveMessage() const
-{ return "you manage to reach the shore"; }
-const char* ocean::MonsterSurviveMessage() const
-{ return "manages to reach the shore"; }
+festring ocean::SurviveMessage() const
+{ return CONST_S("you manage to reach the shore"); }
+festring ocean::MonsterSurviveMessage() const
+{ return CONST_S("manages to reach the shore"); }
 const char* ocean::DeathMessage() const { return "you drown"; }
 const char* ocean::MonsterDeathVerb() const { return "drowns"; }
 const char* ocean::ScoreEntry() const { return "drowned"; }
