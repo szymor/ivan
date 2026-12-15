@@ -3071,7 +3071,15 @@ int WildernessTest(int Seeds)
 
     PlayerChar->PutTo(OceanPos);
 
-    truth Refused = game::TryEnterWilderness(OceanPos);
+    truth Attempted = false;
+    truth Refused = game::TryEnterWilderness(OceanPos, &Attempted);
+
+    if(!Attempted)
+    {
+      std::cout << "  FAIL a refused ocean tile was reported as empty"
+		<< std::endl;
+      ++Failures;
+    }
 
     if(Refused)
     {

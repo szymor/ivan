@@ -1920,8 +1920,14 @@ truth game::TryTravel(int Dungeon, int Area, int EntryIndex, truth AllowHostiles
   return false;
 }
 
-truth game::TryEnterWilderness(v2 WorldPos)
+/* Attempted, when given, tells a tile with nothing to enter (false) from one
+   whose area exists but may have refused the group (true). In the latter case
+   the reason has already been shown to the player. */
+truth game::TryEnterWilderness(v2 WorldPos, truth* Attempted)
 {
+  if(Attempted)
+    *Attempted = false;
+
   if(!IsInWilderness())
     return false;
 
@@ -1965,6 +1971,10 @@ truth game::TryEnterWilderness(v2 WorldPos)
   /* Register the exact world tile we are leaving from, so the off-map exit
      can return there. The world map is saved by LeaveArea() below. */
   WorldMap->SetEntryPos(WildernessReturnEntry(TileID), WorldPos);
+
+  if(Attempted)
+    *Attempted = true;
+
   return TryTravel(Dungeon, Slot, WILDERNESS_LOCAL_ENTRY, false, true);
 }
 

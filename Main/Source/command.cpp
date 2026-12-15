@@ -163,7 +163,9 @@ truth commandsystem::GoDown(character* Char)
   {
     if(game::IsInWilderness())
     {
-      if(game::TryEnterWilderness(Char->GetPos()))
+      truth Attempted;
+
+      if(game::TryEnterWilderness(Char->GetPos(), &Attempted))
       {
 	Char->EditExperience(AGILITY, 150, 1 << 6);
 	Char->EditNP(-10);
@@ -171,7 +173,8 @@ truth commandsystem::GoDown(character* Char)
 	return true;
       }
 
-      ADD_MESSAGE("There seems to be nothing of interest here.");
+      if(!Attempted)
+	ADD_MESSAGE("There seems to be nothing of interest here.");
     }
     else
       ADD_MESSAGE("You can't go down.");

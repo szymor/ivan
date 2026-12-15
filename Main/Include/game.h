@@ -334,7 +334,7 @@ class game
   static void CommitTravelSource(const travelsource&);
   static void RestoreTravelSource(const travelsource&, charactervector&);
   static truth IsWildernessDungeon(int I) { return I >= WILDERNESS_DUNGEON_FIRST && I <= WILDERNESS_DUNGEON_LAST; }
-  static truth TryEnterWilderness(v2);
+  static truth TryEnterWilderness(v2, truth* = 0);
   static int CompareLights(col24, col24);
   static int CompareLightToInt(col24, col24);
   static void CombineLights(col24&, col24);
