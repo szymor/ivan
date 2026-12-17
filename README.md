@@ -1,215 +1,89 @@
-# Iter Vehemens ad Necem
-
-For news and updates view the project page at
-<https://github.com/szymor/ivan>.
-
----
-
-1. Description
-2. System requirements
-3. General gameplay
-4. FAQ
-
----
-
-## 1. Description
-
-Iter Vehemens ad Necem (IVAN) is a graphical roguelike game, which currently
-runs on Linux, Windows and DOS. It features advanced bodypart and material
-handling, multi-colored lighting and, above all, deep gameplay.
-
----
-
-## 2. System requirements
-
-We recommend that you use at least a:
-
-    Pentium 266 MHz
-    48 Megs of RAM
-
-and one of:
-
-    Windows
-    DOS with a Vesa 2.0 compatible video card
-    Linux with SDL (version 1.2, 2 or 3)
-
-Building IVAN requires CMake 3.20 or newer, a C++17 compiler and the SDL
-development files for the chosen backend; see INSTALL.
-
----
-
-## 3. General gameplay
-
-IVAN works pretty much in the same way as other roguelikes. The player
-controls a character, which moves and attacks from the direction keys.
-All other commands can be found by pressing ?-key in the game.
-
-Additional help can be obtained from the project page at
-<https://github.com/szymor/ivan>.
-
----
-
-## 4. FAQ
-
-**Q:** What does "Iter Vehemens ad Necem" mean?
-
-**A:** It's Latin and means a "Violent Road to Death". For most players, that's
-a perfect description of the typical game.
-
-**Q:** Why can't I make multiple saves and why is my save deleted when I die?
-
-**A:** Like the creators of other roguelikes, we think this makes gaming much
-more exciting, since you must take full responsibility of all your
-actions. You have only one chance to live or die. Also, we agree that
-"normal" saveloading is OK for games which remain the same in all gaming
-sessions, since in these you are not meant to really die as replaying
-everything in exactly the same way would be annoying. But the same does
-not apply to games with a multitude of random areas and events like IVAN;
-the whole fun is trying again and again in everchanging environment,
-encountering stranger and more complex situations and becoming better
-and better in tackling them.
-
-**Q:** Can't you reconsider your opinion about saveloading?
-
-**A:** No. There are the two things we swore never to do when starting the
-project: discarding permadeath and making IVAN a 3D action game. Don't
-bother us about this question anymore.
-
-**Q:** Not even as an "easy" game option? Pretty please?
-
-**A:** Shut up.
-
-**Q:** What do these strange markings like Dex, Agi mean in the right sidebar?
-
-**A:**
-
-    AStr = Arm Strength - Increases damage inflicted on enemies
-    LStr = Leg Strength - Increases carrying capacity and kicking damage
-    Dex = Dexterity - Increases accuracy and hit speed
-    Agi = Agility - Increase movement speed and ability to dodge attacks
-    End = Endurance - Increases maximum health points and healing rate
-    Per = Perception - Increases sight range and accuracy
-    Int = Intelligence - Increases your ability to read and use magic
-    Wis = Wisdom - Increases your ability to deal with gods
-    Cha = Charisma - Improves your ability to negotiate and make deals
-
-If there are two numbers visible after these the first is the attribute
-after bonuses and penalties obtained from your equipment or some other
-temporary reason. The second number shows the base attribute without the
-said modifications. If there is no net-bonus or net-minus, only the base
-attribute is shown.
-
-If the first number is green, then it has increased a short while ago and
-if it is red it has decreased.
-
-    Siz = Size or height, in cm - Increases your enemies' chance to hit you
-    HP = Health Points - The sum of your bodyparts' HPs
-    Gold = The amount of money you have
-    Day & Time = The amount of absolute game time you have spent in this game
-    Turn = The turns (commands which take time) you have used in this game
-
-**Q:** I had 20 HPs, but I still died. Is this a bug?
-
-**A:** No, this is not a bug. You will die (at least in human-form) if the HPs
-of your groin, torso or head reach 0.
-
-**Q:** Why do I always miss spiders with my trusty iron mace?
-
-**A:** Mace is far too big for hitting small creatures. Do you really kill
-spiders with such enormous objects in real life?
-
-**Q:** What do marks like L+, C-- mean in the pray menu?
-
-**A:** All gods have a property that tells whether they are supporters of Law
-or Chaos or if they are Neutral. This is however too general description
-so the plusses and minuses tell of slight differences between the gods.
-Eg Valpurus has the letters L++ this means that Valpurus is extremely
-lawful, when Sophos has the letters L-, which in turn means that Sophos
-is lawful, but still leaning a bit towards neutrality and even chaos.
-
-**Q:** I just lost a leg. How do I get it back?
-
-**A:** Certain gods, potions and special characters may help you.
-
-**Q:** How is score calculated?
-
-**A:** First the kills of the player and his pets are merged to a single
-list. Then for every monster type, the score is calculated with the
-following formula
-
-    Score = sqrt(a) * b * b
-
-    sqrt(a) = Square root of the number of killed monsters of this type
-    b = Sum of the attributes of a typical monster of this type
-
-The individual scores of the monster types are then added together.
-You also get a high bonus for winning, depending on your victory type
-(the score is multiplied by 2, 3, 4 or 5).
-
-**Q:** Why does time pass so fast in the game?
-
-**A:** Who has said the a day is as long in IVAN's world as on earth?
-
-**Q:** How can I compile IVAN source code?
-
-**A:** See INSTALL.
-
-**Q:** I am a Linux user. Why can't I access the wizard (cheat) mode?
-
-**A:** The wizard mode functions aren't built by default. Configure with
-`-DIVAN_WIZARD=ON` and recompile.
-
-**Q:** What happens when I press `>` on a world-map tile that has no town or
-cave entrance?
-
-**A:** You enter a local wilderness area matching that tile's terrain (jungle,
-forest, steppe, desert, tundra, glacier or open sea). The area is generated
-the first time you visit it and then persists for the rest of the game: any
-terrain you change, items you drop, corpses and surviving wildlife are still
-there when you return, and the initial population is not regenerated. Leave by
-walking off any map edge and you return to the exact world-map tile you came
-from. Wildlife is hostile, so be careful. Note that sea travel is still
-restricted: you can only enter ocean tiles your character can actually reach,
-and open sea has no islands. Forests are generated as broad, uneven stands with
-litter floors and clearings rather than a few isolated groves; a jungle's dense
-foliage blocks line of sight and its thickets cannot be walked through. The
-terrain is generated once so it persists. Wilderness areas also have their own
-changing weather, suited to the biome (rain in the jungle and forests, snow in
-the cold north, mostly dry elsewhere). Saves from version 120 and earlier are
-not compatible; a new game is required.
-
-**Q:** I am a DOS user. When I try to run IVAN, I get the message "Load error:
-no DPMI - Get csdpmi*b.zip".
-
-The DOS binary is compiled using DJGPP, so you need a DPMI server to run
-it. One should have been provided along with IVAN, but if that's not the
-case, download it from www.delorie.com.
-
-**Q:** I've found a bug. What should I do?
-
-**A:** Write a small description on how the bug occurred and if possible even
-how we could replicate it, and report it at the project's issue tracker:
-
-    https://github.com/szymor/ivan/issues
-
-You should mention your full name so we can credit you at the end of the
-AUTHORS file, if you are the first to discover this bug.
-
-**Q:** I've got a great idea to make IVAN better! What should I do?
-
-**A:** Describe the idea to us by opening an issue at the project's issue
-tracker (see above). You will be credited if we implement the feature,
-it's non-trivial, and you're first to suggest it.
-
-**Q:** I'm a programmer willing to help you. What should I do?
-
-**A:** Code and then send us a pull request at
-<https://github.com/szymor/ivan>. If we like your code we will integrate
-it to the next release. You will of course be credited for your code.
-
-See .customs.emacs file for the official Ivan C++ Programming
-Style.
-
----
-
-FREE SOFTWARE FOREVER!
+# Iter Vehemens ad Necem (IVAN)
+
+IVAN is a graphical roguelike with permanent death, where every body part and
+every material matters. Limbs can be severed, iron rusts, spilled liquids
+soak whatever they land on, and light comes in many colors. The name is Latin
+for "Violent Road to Death", which describes a typical game quite well.
+
+![The starting village, New Attnam: the player and a puppy stand outside a mansion](docs/screenshot.png)
+
+This repository continues IVAN 0.50, the last version in the
+[original SourceForge project](https://sourceforge.net/projects/ivan/). Changes
+so far include:
+
+- wilderness areas you can enter anywhere on the world map, with their own
+  terrain, wildlife and weather
+- SDL 2 and SDL 3 support, next to SDL 1.2 and DOS
+- widescreen (16:9) display
+- a CMake build and automatic builds for Linux, macOS, Windows and DOS
+- fixes for crashes, memory use and 64-bit saves
+
+## Download
+
+Get the newest build for your system from the
+[latest release](https://github.com/szymor/ivan/releases/latest), unpack it, and
+run the game from the unpacked folder:
+
+| System | Run | Notes |
+| --- | --- | --- |
+| Linux (x86_64) | `./ivan` | |
+| macOS 11 or newer | `./ivan` | Unsigned: allow it in System Settings > Privacy & Security on first launch |
+| Windows (x86_64) | `ivan.exe` | |
+| DOS | `IVAN.EXE` | Needs a VESA 2.0 compatible video card |
+
+Each new build replaces the previous release. A new build may not load saves
+from an older one, so keep your current copy until you finish your game.
+
+## Build from source
+
+You need CMake 3.20 or newer, a C++17 compiler and the SDL 3 development files.
+
+```bash
+git clone https://github.com/szymor/ivan.git
+cd ivan
+cmake --preset local
+cmake --build --preset local
+cmake --install build-local
+./.local/bin/ivan
+```
+
+See [INSTALL](INSTALL) for SDL 1.2 and SDL 2, DOS, other build options and a
+development build that runs without installing.
+
+## How to play
+
+You are sent from the village of New Attnam to deliver a letter to the distant
+city of Attnam. Getting there alive is up to you.
+
+| Key | Action |
+| --- | --- |
+| Arrow keys, Home, End, Page Up, Page Down | Move and attack, including diagonally |
+| `>` | Go down, or enter an area from the world map |
+| `<` | Go up |
+| `,` | Pick up |
+| `i` / `E` | Inventory / equipment |
+| `C` | Chat |
+| `S` | Save the game |
+| `?` | List all commands |
+
+Your save is deleted when you die. The [FAQ](FAQ.md) explains why, along with
+attributes, gods, scoring and the wilderness.
+
+## Contributing
+
+Report bugs and suggest features in the
+[issue tracker](https://github.com/szymor/ivan/issues). For a bug, describe what
+happened and, if you can, how to reproduce it.
+
+Pull requests are welcome. The C++ indentation style is defined in
+[.customs.emacs](.customs.emacs). Contributors are credited in
+[AUTHORS](AUTHORS).
+
+## License
+
+IVAN is free software under the GNU General Public License, version 2 or (at
+your option) any later version. See [LICENSING](LICENSING) and
+[COPYING](COPYING).
+
+Copyright © 2001–2004 Timo Kiviluoto. [AUTHORS](AUTHORS) lists everyone who has
+worked on the game.

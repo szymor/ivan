@@ -82,7 +82,7 @@ jobs:
         run: |
           name="ivan-linux-x86_64-$(git rev-parse --short HEAD)"
           mkdir -p "dist/$name"
-          cp build/ivan README.md COPYING LICENSING "dist/$name/"
+          cp build/ivan README.md FAQ.md COPYING LICENSING "dist/$name/"
           cp -r Script Graphics "dist/$name/"
           tar -C dist -czf "$name.tar.gz" "$name"
           echo "name=$name" >> "$GITHUB_OUTPUT"
@@ -143,7 +143,7 @@ jobs:
         run: |
           name="ivan-macos-universal-$(git rev-parse --short HEAD)"
           mkdir -p "dist/$name"
-          cp build/ivan README.md COPYING LICENSING "dist/$name/"
+          cp build/ivan README.md FAQ.md COPYING LICENSING "dist/$name/"
           cp -r Script Graphics "dist/$name/"
           tar -C dist -czf "$name.tar.gz" "$name"
           echo "name=$name" >> "$GITHUB_OUTPUT"
@@ -186,7 +186,7 @@ jobs:
         run: |
           name="ivan-windows-x86_64-$(git rev-parse --short HEAD)"
           mkdir -p "dist/$name"
-          cp build/ivan.exe README.md COPYING LICENSING "dist/$name/"
+          cp build/ivan.exe README.md FAQ.md COPYING LICENSING "dist/$name/"
           cp -r Script Graphics "dist/$name/"
           # Ship every DLL the game needs from the MSYS2 environment
           # (SDL3.dll and whatever it pulls in); system DLLs stay out.
@@ -230,6 +230,7 @@ jobs:
           mkdir -p "dist/$name"
           cp IVAN.exe "dist/$name/IVAN.EXE"
           cp README.md "dist/$name/README.TXT"
+          cp FAQ.md "dist/$name/FAQ.TXT"
           cp COPYING "dist/$name/COPYING.TXT"
           cp LICENSING "dist/$name/LICENSE.TXT"
           cp -r Script Graphics "dist/$name/"
