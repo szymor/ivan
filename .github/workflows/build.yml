@@ -21,7 +21,13 @@ env:
   # Pinned so every platform ships the same SDL.
   SDL3_TAG: release-3.4.22
   DJGPP_URL: https://github.com/andrewwutw/build-djgpp/releases/download/v3.4/djgpp-linux64-gcc1220.tar.bz2
-  CWSDPMI_URL: https://www.delorie.com/pub/djgpp/current/v2misc/csdpmi7b.zip
+  # Tried in order until one serves a file with the right checksum.
+  CWSDPMI_URLS: >-
+    https://www.delorie.com/pub/djgpp/current/v2misc/csdpmi7b.zip
+    https://sandmann.dotster.com/cwsdpmi/csdpmi7b.zip
+    https://ftp.fu-berlin.de/pc/languages/djgpp/current/v2misc/csdpmi7b.zip
+    https://www.mirrorservice.org/sites/ftp.delorie.com/pub/djgpp/current/v2misc/csdpmi7b.zip
+  CWSDPMI_SHA256: deacda0488e1cdd7c4a9f32fab45662b34c0ed6b2d7d4d13bc07041b62004a8c
 
 jobs:
   linux:
@@ -234,7 +240,19 @@ jobs:
           cp COPYING "dist/$name/COPYING.TXT"
           cp LICENSING "dist/$name/LICENSE.TXT"
           cp -r Script Graphics "dist/$name/"
-          curl -fsSL -o "$RUNNER_TEMP/csdpmi.zip" "$CWSDPMI_URL"
+          found=
+          for url in $CWSDPMI_URLS; do
+            if curl -fsSL --connect-timeout 20 --max-time 120 -o "$RUNNER_TEMP/csdpmi.zip" "$url" &&
+               echo "$CWSDPMI_SHA256  $RUNNER_TEMP/csdpmi.zip" | sha256sum -c -; then
+              found=1
+              break
+            fi
+            echo "::warning::Could not get CWSDPMI from $url"
+          done
+          if [ -z "$found" ]; then
+            echo "::error::No CWSDPMI download worked"
+            exit 1
+          fi
           unzip -j -C -o "$RUNNER_TEMP/csdpmi.zip" 'bin/cwsdpmi.exe' -d "dist/$name/"
           (cd dist && zip -qr "../$name.zip" "$name")
           echo "name=$name" >> "$GITHUB_OUTPUT"
